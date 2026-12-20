@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/rqe-header.svg" alt="Rally Quest Engine" width="100%">
+  <img src="rally-quest-engine/assets/rqe-header.svg" alt="Rally Quest Engine animated rally route with glowing checkpoints and a rotating compass" width="100%">
 </p>
 
 # Rally Quest Engine

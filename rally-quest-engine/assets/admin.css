@@ -41,6 +41,8 @@
 	.rqe .rqe-riders-toolbar .rqe-server-search { margin-left: 0; text-align: left; }
 }
 .rqe .rqe-panel { background: #fff; border: 1px solid #c3c4c7; padding: 18px; margin: 16px 0; }
+.rqe .rqe-about-illustration { display: block; width: 100%; height: auto; margin: 12px 0 20px; border-radius: 12px; }
+.rqe .rqe-spotwalla-illustration { border: 1px solid rgba(0, 77, 22, .18); }
 .rqe .nav-tab-wrapper .rqe-tab-green { --rqe-tab-bg: #edfaef; --rqe-tab-text: #006b1b; --rqe-tab-border: #008a20; }
 .rqe .nav-tab-wrapper .rqe-tab-blue { --rqe-tab-bg: #eaf3ff; --rqe-tab-text: #135e96; --rqe-tab-border: #2271b1; }
 .rqe .nav-tab-wrapper .rqe-tab-orange { --rqe-tab-bg: #fff4e5; --rqe-tab-text: #924500; --rqe-tab-border: #b85c00; }

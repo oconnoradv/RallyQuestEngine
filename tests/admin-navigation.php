@@ -146,3 +146,7 @@ $html = render( 'render' );
 preg_match( '/<nav class="nav-tab-wrapper"[^>]*>(.*?)<\/nav>/s', $html, $nav );
 preg_match_all( '/>([^<]+)<\/a>/', $nav[1], $labels );
 check( $labels[1] === array( 'Scoring', 'About' ), 'scorers retain their limited navigation after reordering' );
+$GLOBALS['actor'] = 1;
+request( array( 'page' => 'rqe', 'tab' => 'about' ) );
+$about_html = render( 'render' );
+check( strpos( $about_html, 'assets/rqe-header.svg' ) !== false && strpos( $about_html, 'assets/spotwalla-gallery.svg' ) !== false, 'About presents the Rally Quest and SpotWalla animated illustrations' );
