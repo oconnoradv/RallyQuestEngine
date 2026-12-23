@@ -109,6 +109,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test "$(git rev-parse --is-shallow-repository)" = false
           archive="$RUNNER_TEMP/gitleaks_8.24.3_linux_x64.tar.gz"
           curl --fail --silent --show-error --location --retry 3 \
             https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz \
@@ -132,27 +133,39 @@ jobs:
           skip-dirs: .git,releases
           cache: false
 
-      - name: Validate release version and build ZIP
-        if: startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request'
+      - name: Build and inspect candidate ZIP
         shell: bash
         env:
           RELEASE_TAG: ${{ github.ref_name }}
+          IS_RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request' }}
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          version="${RELEASE_TAG#v}"
           plugin="rally-quest-engine"
-          header_version="$(sed -n 's/^ \* Version: //p' "$plugin/$plugin.php")"
-          constant_version="$(sed -n "s/^define( 'RQE_VERSION', '\([^']*\)' );$/\1/p" "$plugin/$plugin.php")"
-          stable_version="$(sed -n 's/^Stable tag: //p' "$plugin/readme.txt")"
-          [[ "$version" == "$header_version" ]]
-          [[ "$version" == "$constant_version" ]]
-          [[ "$version" == "$stable_version" ]]
+          package="$plugin-candidate.zip"
+          if [[ "$IS_RELEASE_TAG" == "true" ]]; then
+            [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            version="${RELEASE_TAG#v}"
+            header_version="$(sed -n 's/^ \* Version: //p' "$plugin/$plugin.php")"
+            constant_version="$(sed -n "s/^define( 'RQE_VERSION', '\([^']*\)' );$/\1/p" "$plugin/$plugin.php")"
+            stable_version="$(sed -n 's/^Stable tag: //p' "$plugin/readme.txt")"
+            [[ "$version" == "$header_version" ]]
+            [[ "$version" == "$constant_version" ]]
+            [[ "$version" == "$stable_version" ]]
+            package="$plugin-$RELEASE_TAG.zip"
+          fi
+          if git ls-tree -r HEAD -- "$plugin" | grep '^120000 ' >/dev/null; then
+            echo "::error::Release package must not contain symbolic links."
+            exit 1
+          fi
           mkdir dist
-          zip -r "dist/$plugin-$RELEASE_TAG.zip" "$plugin"
-          unzip -t "dist/$plugin-$RELEASE_TAG.zip"
+          git archive --format=zip --output="dist/$package" HEAD -- "$plugin"
+          unzip -t "dist/$package"
+          mkdir "$RUNNER_TEMP/rqe-package"
+          unzip -q "dist/$package" -d "$RUNNER_TEMP/rqe-package"
+          diff -qr "$plugin" "$RUNNER_TEMP/rqe-package/$plugin"
+          "$RUNNER_TEMP/gitleaks/gitleaks" dir --config .github/gitleaks.toml --redact --exit-code 1 "$RUNNER_TEMP/rqe-package"
           cd dist
-          sha256sum "$plugin-$RELEASE_TAG.zip" > SHA256SUMS
+          sha256sum "$package" > SHA256SUMS
 
       - name: Store verified release package
         if: startsWith(github.ref, 'refs/tags/v') && github.event_name != 'pull_request'
