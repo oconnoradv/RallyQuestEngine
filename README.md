@@ -4,6 +4,9 @@
 
 # Rally Quest Engine
 
+**Try it in your browser:** [interactive demo](https://www.oconnoradv.com/rallyquest-wordpress-plugin-demonstration/) (simulation with a fictional event and riders).<br>
+More demos: [My Open-Source Software Demonstrations](https://www.oconnoradv.com/open-source-software-demonstrations/)
+
 **Current release: [v0.6.2](https://github.com/oconnoradv/RallyQuestEngine/releases/tag/v0.6.2)**
 
 Rally Quest Engine is a WordPress plugin that helps organizers produce and manage a high-quality scavenger-hunt style rally for **Motorcyclists, Bicyclists, Geocachers, or Horseback participants**. Efficient setup guides each event through its required details, focused administration keeps participants, conveyances, rosters, and event roles in one place, and near-real-time results update as email or website bonus submissions are reviewed. Requires WordPress 6.2+, PHP 7.4+, MySQL 8.0+ or MariaDB 10.6+ with InnoDB, and the installed/active [Action Scheduler plugin](https://wordpress.org/plugins/action-scheduler/). Licensed under the GNU General Public License v3 or later (see [LICENSE](LICENSE)).
